@@ -1,0 +1,6 @@
+{
+  "name": "FeedWise",
+  "description": "Mobile-first livestock feed formulation planner for farmers across pigs, poultry, cattle, rabbits, ducks, and catfish.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
