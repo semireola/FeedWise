@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'FeedWise — Livestock Feed Planner',
           short_name: 'FeedWise',
           description:
-            'Mobile-first livestock feed formulation planner for farmers across pigs, poultry, cattle, rabbits, ducks, and catfish.',
+            'Mobile-first livestock feed formulation planner for farmers across pigs, poultry, cattle, goats, rabbits, ducks, and catfish.',
           theme_color: '#0D130F',
           background_color: '#0D130F',
           display: 'standalone',

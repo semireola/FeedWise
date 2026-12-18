@@ -50,7 +50,7 @@ export const ABOUT_CONFIG: AboutConfig = {
     'Practical, science-backed livestock ration planning built to help farmers mix affordable, balanced feed with confidence.',
   whatFeedWiseIsFor: {
     heading: 'What FeedWise is for',
-    body: 'FeedWise helps farmers feed pigs, chickens, turkeys, cattle, rabbits, ducks and catfish correctly. It creates a balanced feed formula based on the animal, its purpose and its growth stage, calculates the cost using current market prices, and recommends safe supplements with doses. It can use only the ingredients the farmer already has, or choose the best ingredients automatically.',
+    body: 'FeedWise helps farmers feed pigs, chickens, turkeys, cattle, goats, rabbits, ducks and catfish correctly. It creates a balanced feed formula based on the animal, its purpose and its growth stage, calculates the cost using current market prices, and recommends safe supplements with doses. It can use only the ingredients the farmer already has, or choose the best ingredients automatically.',
   },
   howToUse: {
     heading: 'How to use the app',

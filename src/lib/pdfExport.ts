@@ -87,6 +87,34 @@ export function downloadFormulaPdf(params: {
     y += wrappedRole.length * 14 + 4;
   }
 
+  if (result.roughageRecommendation) {
+    const rr = result.roughageRecommendation;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(10);
+    doc.setTextColor(23, 78, 43);
+    const roughText = `Daily Forage / Roughage: ${rr.dailyAmountPerAnimalLabel}${rr.dailyAmountHerdLabel ? ` | Herd: ${rr.dailyAmountHerdLabel}` : ''} | Suggested forages: ${rr.forageExamples}.`;
+    const wrappedRough = doc.splitTextToSize(roughText, contentWidth);
+    doc.text(wrappedRough, margin, y);
+    y += wrappedRough.length * 14 + 4;
+  }
+
+  if (result.caPRatio != null) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(60, 72, 62);
+    doc.text(`Calcium to Phosphorus Ratio (Ca:P): ${result.caPRatio.toFixed(2)} : 1`, margin, y);
+    y += 14;
+  }
+
+  if (result.acidosisWarning) {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.setTextColor(168, 52, 32);
+    const wrappedAcid = doc.splitTextToSize(result.acidosisWarning, contentWidth);
+    doc.text(wrappedAcid, margin, y);
+    y += wrappedAcid.length * 12 + 6;
+  }
+
   if (result.recommendedPelletSize) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);

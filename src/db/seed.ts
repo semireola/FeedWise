@@ -15,7 +15,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.26,
     methionine: 0.18,
     defaultPricePerKg: 840,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 65,
     notes: 'Primary energy grain (Masara / Agbado); palatable and rich in digestible starch.',
@@ -32,7 +32,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.22,
     methionine: 0.16,
     defaultPricePerKg: 800,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 60,
     notes: 'Guinea Corn (Dawa / Oka baba); drought-resilient maize substitute, use low-tannin cream/white varieties for young poultry.',
@@ -49,7 +49,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.34,
     methionine: 0.22,
     defaultPricePerKg: 820,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 50,
     notes: 'Gero / Jero; higher protein than maize, crush/grind finely so tiny grains are well digested.',
@@ -66,7 +66,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.08,
     methionine: 0.04,
     defaultPricePerKg: 600,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 40,
     notes: 'Dry cassava chips / garri meal (Ege / Rogo); max 25% poultry, max 40% pigs. Pair with methionine & protein meals.',
@@ -83,10 +83,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0.14,
     methionine: 0.06,
     defaultPricePerKg: 360,
-    suitableFor: ['pigs', 'chicken', 'cow', 'rabbit', 'ducks'],
+    suitableFor: ['pigs', 'chicken', 'cow', 'goat', 'rabbit', 'ducks'],
     minInclusionPct: 0,
     maxInclusionPct: 30,
-    notes: 'Eepo ege; ferment 3–5 days & sun-dry to eliminate cyanide. Keep <=15% in poultry, up to 30% in pigs/cattle/rabbits.',
+    notes: 'Eepo ege; ferment 3–5 days & sun-dry to eliminate cyanide. Keep <=15% in poultry, up to 30% in pigs, cattle, goats, and rabbits.',
   },
   {
     name: 'Wheat Offal (Wheat Bran)',
@@ -100,7 +100,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.61,
     methionine: 0.23,
     defaultPricePerKg: 560,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 35,
     notes: 'Adds gut-friendly bulk, fibre, and natural phosphorus; standard ration balancer.',
@@ -117,7 +117,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.32,
     methionine: 0.18,
     defaultPricePerKg: 440,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 35,
     notes: 'Dusa / Eri agbado; local milling by-product higher in energy than wheat offal.',
@@ -134,7 +134,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.55,
     methionine: 0.25,
     defaultPricePerKg: 440,
-    suitableFor: ['pigs', 'chicken', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 25,
     notes: 'Good energy and oil content; store cool and dry to prevent fat rancidity.',
@@ -151,10 +151,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0.88,
     methionine: 0.42,
     defaultPricePerKg: 500,
-    suitableFor: ['pigs', 'chicken', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 30,
-    notes: 'Dried brewery mash (BSG / BDG); affordable mid-protein source for growers, sows, cattle, and rabbits.',
+    notes: 'Dried brewery mash (BSG / BDG); affordable mid-protein source for growers, sows, cattle, goats, and rabbits.',
   },
   {
     name: 'Soybean Meal (SBM, 44% CP)',
@@ -168,7 +168,7 @@ export const SEED_INGREDIENTS = [
     lysine: 2.83,
     methionine: 0.62,
     defaultPricePerKg: 1560,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 45,
     notes: 'Gold-standard plant protein (Soya cake / meal) with strong lysine profile; ensure properly toasted.',
@@ -185,7 +185,7 @@ export const SEED_INGREDIENTS = [
     lysine: 2.42,
     methionine: 0.53,
     defaultPricePerKg: 1680,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 35,
     notes: 'Extruded or roasted whole soybeans; supplies both high protein (38% CP) and high energy (3300 kcal/kg).',
@@ -202,7 +202,7 @@ export const SEED_INGREDIENTS = [
     lysine: 1.65,
     methionine: 0.48,
     defaultPricePerKg: 1360,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 30,
     notes: 'Kulikuli / Peanut cake; rich protein and aroma. Store bone-dry and inspect to prevent aflatoxin.',
@@ -219,10 +219,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0.58,
     methionine: 0.34,
     defaultPricePerKg: 480,
-    suitableFor: ['pigs', 'chicken', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 35,
-    notes: 'Mammy / PKC; gritty protein-fibre meal best for finishers, layers, pigs, cattle, and rabbits.',
+    notes: 'Mammy / PKC; gritty protein-fibre meal best for finishers, layers, pigs, cattle, goats, and rabbits.',
   },
   {
     name: 'Cottonseed Cake (CSC)',
@@ -236,10 +236,10 @@ export const SEED_INGREDIENTS = [
     lysine: 1.62,
     methionine: 0.55,
     defaultPricePerKg: 1040,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 25,
-    notes: 'Strict max 10% in non-ruminants (poultry, pigs, rabbits, fish) due to gossypol; up to 25% in cattle.',
+    notes: 'Strict max 10% in non-ruminants and young kids/weaners due to gossypol; up to 25% in adult cattle and adult goats.',
   },
   {
     name: 'Fish Meal (Local / 65% CP)',
@@ -321,7 +321,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0,
     methionine: 0,
     defaultPricePerKg: 280,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 10,
     notes: 'Pure calcium (38% Ca, 0% P) for skeletal growth and eggshell quality.',
@@ -338,7 +338,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0.35,
     methionine: 0.08,
     defaultPricePerKg: 700,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0,
     maxInclusionPct: 4,
     notes: 'Calcined/steamed bone meal (24% Ca, 12% P); natural 2:1 calcium and phosphorus source.',
@@ -372,7 +372,7 @@ export const SEED_INGREDIENTS = [
     lysine: 0,
     methionine: 0,
     defaultPricePerKg: 500,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0.2,
     maxInclusionPct: 0.5,
     notes: 'Essential sodium and chloride; never exceed 0.5% in poultry or pigs.',
@@ -389,10 +389,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0,
     methionine: 0,
     defaultPricePerKg: 5800,
-    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'rabbit', 'ducks', 'catfish'],
+    suitableFor: ['pigs', 'chicken', 'turkey', 'cow', 'goat', 'rabbit', 'ducks', 'catfish'],
     minInclusionPct: 0.25,
     maxInclusionPct: 0.5,
-    notes: 'Supplies essential trace vitamins and minerals (use broiler/layer/swine/fish-matched premix).',
+    notes: 'Supplies essential trace vitamins and minerals (use broiler/layer/swine/ruminant/fish-matched premix).',
   },
   {
     name: 'L-Lysine HCl (98%)',
@@ -440,10 +440,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0.35,
     methionine: 0.14,
     defaultPricePerKg: 160,
-    suitableFor: ['cow', 'rabbit'],
+    suitableFor: ['cow', 'goat', 'rabbit'],
     minInclusionPct: 0,
     maxInclusionPct: 60,
-    notes: 'Core tropical grass roughage for cattle and rabbits.',
+    notes: 'Core tropical grass roughage for cattle, goats, and rabbits.',
   },
   {
     name: 'Legume Hay (Stylosanthes / Alfalfa)',
@@ -457,10 +457,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0.72,
     methionine: 0.22,
     defaultPricePerKg: 360,
-    suitableFor: ['cow', 'rabbit'],
+    suitableFor: ['cow', 'goat', 'rabbit'],
     minInclusionPct: 0,
     maxInclusionPct: 50,
-    notes: 'High-calcium, protein-rich forage ideal for dairy cows and lactating does.',
+    notes: 'High-calcium, protein-rich forage ideal for dairy cows, goats, and lactating does.',
   },
   {
     name: 'Feed-Grade Urea (46% N — Ruminants Only)',
@@ -474,10 +474,10 @@ export const SEED_INGREDIENTS = [
     lysine: 0,
     methionine: 0,
     defaultPricePerKg: 1500,
-    suitableFor: ['cow'],
+    suitableFor: ['cow', 'goat'],
     minInclusionPct: 0,
     maxInclusionPct: 1.5,
-    notes: 'Non-protein nitrogen for adult cattle ONLY (toxic to pigs, poultry, rabbits, and fish).',
+    notes: 'Non-protein nitrogen for adult cattle (max 1.5%) and older goats (max 1.0%) ONLY — blocked for calves, goat kids/weaners, and non-ruminants.',
   },
 ];
 
@@ -522,6 +522,26 @@ export const SEED_REQUIREMENTS = [
   { animal: 'cow', purpose: 'beef', stage: 'calf', crudeProteinMin: 17.5, crudeProteinMax: 20.0, energyMin: 2600, energyMax: 2980, fibreMin: 7.0, fibreMax: 14.0, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.7, calciumMax: 1.0, phosphorusMin: 0.42, phosphorusMax: 0.65, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, notes: 'Starter concentrate + soft forage for beef calves (0–3 months). Urea is strictly excluded.' },
   { animal: 'cow', purpose: 'beef', stage: 'grower', crudeProteinMin: 13.0, crudeProteinMax: 15.5, energyMin: 2300, energyMax: 2680, fibreMin: 13.0, fibreMax: 22.0, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.5, calciumMax: 0.8, phosphorusMin: 0.32, phosphorusMax: 0.55, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, notes: 'Steady frame and lean gain concentrate supplement with roughage for growing cattle.' },
   { animal: 'cow', purpose: 'beef', stage: 'finisher', crudeProteinMin: 11.5, crudeProteinMax: 14.0, energyMin: 2550, energyMax: 2880, fibreMin: 10.0, fibreMax: 16.0, fatMin: 2.8, fatMax: 6.0, calciumMin: 0.45, calciumMax: 0.75, phosphorusMin: 0.3, phosphorusMax: 0.52, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, notes: 'High-energy finishing concentrate + forage component for rapid beef weight gain.' },
+
+  // Goat (Small Ruminants — NRC 2007 concentrate supplement fed alongside daily forage/roughage)
+  // Meat: Kid, Weaner, Grower, Finisher
+  { animal: 'goat', purpose: 'meat', stage: 'kid', crudeProteinMin: 18.0, crudeProteinMax: 20.5, energyMin: 2650, energyMax: 2980, fibreMin: 7.5, fibreMax: 14.5, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.7, calciumMax: 1.05, phosphorusMin: 0.35, phosphorusMax: 0.58, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC small-ruminant creep/starter concentrate for nursing meat kids alongside dam milk & soft browse. Urea strictly blocked.' },
+  { animal: 'goat', purpose: 'meat', stage: 'weaner', crudeProteinMin: 16.0, crudeProteinMax: 18.5, energyMin: 2550, energyMax: 2880, fibreMin: 9.0, fibreMax: 16.0, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.62, calciumMax: 0.95, phosphorusMin: 0.32, phosphorusMax: 0.5, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC post-weaning meat kid concentrate supplement alongside quality forage. Urea blocked until rumen matures.' },
+  { animal: 'goat', purpose: 'meat', stage: 'grower', crudeProteinMin: 14.0, crudeProteinMax: 16.5, energyMin: 2450, energyMax: 2820, fibreMin: 10.0, fibreMax: 18.0, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.56, calciumMax: 0.88, phosphorusMin: 0.28, phosphorusMax: 0.46, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC growing meat goat concentrate supplement for steady muscle and skeletal gain alongside daily forage.' },
+  { animal: 'goat', purpose: 'meat', stage: 'finisher', crudeProteinMin: 12.5, crudeProteinMax: 15.0, energyMin: 2520, energyMax: 2880, fibreMin: 9.0, fibreMax: 16.5, fatMin: 2.5, fatMax: 6.0, calciumMin: 0.52, calciumMax: 0.85, phosphorusMin: 0.26, phosphorusMax: 0.44, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC meat finisher concentrate supplement; always supply adequate grass or hay to avoid grain acidosis.' },
+
+  // Goat — Dairy (Kid, Doe growing, Pregnant doe, Lactating doe)
+  { animal: 'goat', purpose: 'dairy', stage: 'kid', crudeProteinMin: 18.0, crudeProteinMax: 20.5, energyMin: 2650, energyMax: 2980, fibreMin: 7.5, fibreMax: 14.5, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.7, calciumMax: 1.05, phosphorusMin: 0.35, phosphorusMax: 0.58, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC dairy kid starter concentrate fed alongside milk and clean hay/browse. Urea strictly excluded.' },
+  { animal: 'goat', purpose: 'dairy', stage: 'growing_doe', crudeProteinMin: 13.5, crudeProteinMax: 16.0, energyMin: 2350, energyMax: 2720, fibreMin: 11.0, fibreMax: 19.0, fatMin: 2.2, fatMax: 5.2, calciumMin: 0.6, calciumMax: 0.92, phosphorusMin: 0.3, phosphorusMax: 0.46, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC replacement dairy doe concentrate (~2:1 Ca:P) alongside quality forage for frame growth.' },
+  { animal: 'goat', purpose: 'dairy', stage: 'pregnant_doe', crudeProteinMin: 12.5, crudeProteinMax: 15.2, energyMin: 2300, energyMax: 2680, fibreMin: 11.0, fibreMax: 19.0, fatMin: 2.2, fatMax: 5.2, calciumMin: 0.65, calciumMax: 1.02, phosphorusMin: 0.32, phosphorusMax: 0.48, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: false, notes: 'Concentrate supplement target adapted from NRC small-ruminant late-gestation guidelines (~2:1 Ca:P); adjust in final 4 weeks for twin/triplet-bearing does.' },
+  { animal: 'goat', purpose: 'dairy', stage: 'lactating_doe', crudeProteinMin: 16.5, crudeProteinMax: 19.2, energyMin: 2520, energyMax: 2900, fibreMin: 9.5, fibreMax: 16.5, fatMin: 2.8, fatMax: 6.0, calciumMin: 0.76, calciumMax: 1.18, phosphorusMin: 0.38, phosphorusMax: 0.56, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC lactating dairy doe concentrate (~2:1 Ca:P) fed alongside unlimited fresh pasture or legume hay.' },
+
+  // Goat — Breeding (Kid, Doe growing, Pregnant doe, Lactating doe, Breeding buck)
+  { animal: 'goat', purpose: 'breeding', stage: 'kid', crudeProteinMin: 18.0, crudeProteinMax: 20.5, energyMin: 2650, energyMax: 2980, fibreMin: 7.5, fibreMax: 14.5, fatMin: 2.5, fatMax: 5.5, calciumMin: 0.7, calciumMax: 1.05, phosphorusMin: 0.35, phosphorusMax: 0.58, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC breeding kid starter concentrate fed alongside dam milk and soft browse. Urea strictly excluded.' },
+  { animal: 'goat', purpose: 'breeding', stage: 'growing_doe', crudeProteinMin: 13.5, crudeProteinMax: 16.0, energyMin: 2350, energyMax: 2720, fibreMin: 11.0, fibreMax: 19.0, fatMin: 2.2, fatMax: 5.2, calciumMin: 0.6, calciumMax: 0.92, phosphorusMin: 0.3, phosphorusMax: 0.46, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC growing breeding doe concentrate (~2:1 Ca:P) for pelvic and skeletal maturity.' },
+  { animal: 'goat', purpose: 'breeding', stage: 'pregnant_doe', crudeProteinMin: 12.5, crudeProteinMax: 15.2, energyMin: 2300, energyMax: 2680, fibreMin: 11.0, fibreMax: 19.0, fatMin: 2.2, fatMax: 5.2, calciumMin: 0.65, calciumMax: 1.02, phosphorusMin: 0.32, phosphorusMax: 0.48, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: false, notes: 'Concentrate supplement target adapted from NRC gestation guidelines (~2:1 Ca:P); raise allowance gently in last month for multiple kids.' },
+  { animal: 'goat', purpose: 'breeding', stage: 'lactating_doe', crudeProteinMin: 16.5, crudeProteinMax: 19.2, energyMin: 2520, energyMax: 2900, fibreMin: 9.5, fibreMax: 16.5, fatMin: 2.8, fatMax: 6.0, calciumMin: 0.76, calciumMax: 1.18, phosphorusMin: 0.38, phosphorusMax: 0.56, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: true, notes: 'NRC lactating doe concentrate (~2:1 Ca:P) for strong milk output while nursing kids.' },
+  { animal: 'goat', purpose: 'breeding', stage: 'breeding_buck', crudeProteinMin: 12.0, crudeProteinMax: 14.5, energyMin: 2250, energyMax: 2650, fibreMin: 11.0, fibreMax: 19.5, fatMin: 2.2, fatMax: 5.0, calciumMin: 0.58, calciumMax: 0.92, phosphorusMin: 0.28, phosphorusMax: 0.44, lysineMin: null, lysineMax: null, methionineMin: null, methionineMax: null, verified: false, notes: 'Extrapolated NRC breeding-buck concentrate (~2:1 Ca:P to reduce urinary stone risk); never overfeed high-grain rations to bucks.' },
 
   // Rabbit (Minimum crude fibre enforced in every stage for cecal & gut health)
   { animal: 'rabbit', purpose: 'meat', stage: 'kit_weaner', crudeProteinMin: 16.0, crudeProteinMax: 17.8, energyMin: 2350, energyMax: 2650, fibreMin: 14.0, fibreMax: 18.5, fatMin: 2.2, fatMax: 4.5, calciumMin: 0.6, calciumMax: 0.95, phosphorusMin: 0.4, phosphorusMax: 0.78, lysineMin: 0.72, lysineMax: 0.95, methionineMin: 0.48, methionineMax: 0.68, notes: 'Strict min 14% crude fibre protects weaner rabbits against enteritis.' },
@@ -595,9 +615,10 @@ export async function ensureSeedData(): Promise<{
   }
 
   for (const req of SEED_REQUIREMENTS) {
+    const isVerified = 'verified' in req ? Boolean(req.verified) : true;
     await db
       .insert(nutrientRequirements)
-      .values(req)
+      .values({ ...req, verified: isVerified })
       .onConflictDoUpdate({
         target: [
           nutrientRequirements.animal,
@@ -622,6 +643,7 @@ export async function ensureSeedData(): Promise<{
           methionineMin: req.methionineMin,
           methionineMax: req.methionineMax,
           notes: req.notes,
+          verified: isVerified,
         },
       });
   }

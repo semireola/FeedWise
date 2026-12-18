@@ -3,6 +3,7 @@ export type AnimalId =
   | 'chicken'
   | 'turkey'
   | 'cow'
+  | 'goat'
   | 'rabbit'
   | 'ducks'
   | 'catfish';
@@ -18,6 +19,7 @@ export interface TemplateStep {
   question: string;
   helperText?: string;
   type: 'choice' | 'number_input' | 'batch_size' | 'ingredients_mode';
+  optional?: boolean;
   options?: StepOption[];
   getOptions?: (answers: Record<string, string>) => StepOption[];
   condition?: (answers: Record<string, string>) => boolean;
@@ -469,6 +471,220 @@ export const ANIMAL_TEMPLATES: AnimalTemplateConfig[] = [
         defaultValue: '15',
         condition: (answers) =>
           answers.purpose === 'dairy' && answers.stage === 'lactating_cow',
+      },
+      ...SHARED_END_STEPS,
+    ],
+  },
+  {
+    id: 'goat',
+    name: 'Goat',
+    shortLabel: 'Meat, Dairy & Breeding',
+    subtitle: 'Small-ruminant concentrate + roughage plans',
+    steps: [
+      {
+        id: 'purpose',
+        question: 'What are you raising these goats for?',
+        helperText: 'Goats are ruminants: FeedWise builds a concentrate supplement to feed alongside daily forage.',
+        type: 'choice',
+        options: [
+          {
+            value: 'meat',
+            label: 'Meat',
+            description: 'Kids, weaners, growers, and finishers raised for market weight.',
+          },
+          {
+            value: 'dairy',
+            label: 'Dairy (milk)',
+            description: 'Kids, replacement does, pregnant does, and lactating dairy does.',
+          },
+          {
+            value: 'breeding',
+            label: 'Breeding',
+            description: 'Kids, growing/pregnant/lactating does, and breeding bucks.',
+          },
+        ],
+      },
+      {
+        id: 'stage',
+        question: 'Which growth or production stage are they in?',
+        helperText: 'Urea is blocked for kids and weaners; Ca:P is balanced ~2:1 for does and bucks.',
+        type: 'choice',
+        getOptions: (answers) => {
+          if (answers.purpose === 'meat') {
+            return [
+              {
+                value: 'kid',
+                label: 'Kid (pre-weaning / creep)',
+                description: 'Palatable starter concentrate without urea alongside dam milk and soft browse.',
+              },
+              {
+                value: 'weaner',
+                label: 'Weaner (post-weaning)',
+                description: 'Smooth post-weaning growth concentrate without urea.',
+              },
+              {
+                value: 'grower',
+                label: 'Grower',
+                description: 'Steady muscle and frame development alongside good pasture or hay.',
+              },
+              {
+                value: 'finisher',
+                label: 'Finisher',
+                description: 'Higher-energy concentrate supplement for market finish.',
+              },
+            ];
+          }
+          if (answers.purpose === 'dairy') {
+            return [
+              {
+                value: 'kid',
+                label: 'Kid (pre-weaning / creep)',
+                description: 'Palatable starter concentrate without urea for young dairy kids.',
+              },
+              {
+                value: 'growing_doe',
+                label: 'Doe (growing)',
+                description: 'Balanced frame growth for future milking does (~2:1 Ca:P).',
+              },
+              {
+                value: 'pregnant_doe',
+                label: 'Pregnant doe',
+                description: 'Supports fetal growth and udder build-up without over-conditioning.',
+              },
+              {
+                value: 'lactating_doe',
+                label: 'Lactating doe',
+                description: 'Nutrient-dense concentrate for daily milk production (~2:1 Ca:P).',
+              },
+            ];
+          }
+          return [
+            {
+              value: 'kid',
+              label: 'Kid (pre-weaning / creep)',
+              description: 'Palatable starter concentrate without urea for young breeding kids.',
+            },
+            {
+              value: 'growing_doe',
+              label: 'Doe (growing)',
+              description: 'Replacement doe ration for strong bone and reproductive readiness.',
+            },
+            {
+              value: 'pregnant_doe',
+              label: 'Pregnant doe',
+              description: 'Late-gestation support for healthy kids and easy kidding.',
+            },
+            {
+              value: 'lactating_doe',
+              label: 'Lactating doe',
+              description: 'High protein and mineral support for nursing twins or triplets.',
+            },
+            {
+              value: 'breeding_buck',
+              label: 'Breeding buck',
+              description: 'Fertility and body-condition maintenance (~2:1 Ca:P for urinary health).',
+            },
+          ];
+        },
+      },
+      {
+        id: 'breed_type',
+        question: 'Which goat breed type do you raise? (Optional)',
+        helperText: 'Optional — helps tailor feeding notes, or skip if mixed/unsure.',
+        type: 'choice',
+        optional: true,
+        options: [
+          {
+            value: 'west_african_dwarf',
+            label: 'West African Dwarf',
+            description: 'Compact forest-zone goat (WAD), hardy and prolific.',
+          },
+          {
+            value: 'red_sokoto',
+            label: 'Red Sokoto',
+            description: 'Savanna meat and skin breed (Maradi).',
+          },
+          {
+            value: 'sahel',
+            label: 'Sahel',
+            description: 'Tall long-legged arid-zone goat.',
+          },
+          {
+            value: 'boer',
+            label: 'Boer',
+            description: 'Heavy meat-type breed with faster weight gain.',
+          },
+          {
+            value: 'crossbred',
+            label: 'Crossbred',
+            description: 'Local x exotic or multi-breed cross.',
+          },
+          {
+            value: 'other',
+            label: 'Other',
+            description: 'Another dairy or indigenous goat breed.',
+          },
+        ],
+      },
+      {
+        id: 'feeding_system',
+        question: 'What feeding system do you use?',
+        helperText: 'Controls daily concentrate allowance: highest for Intensive, moderate for Semi-intensive, lowest for Free grazing.',
+        type: 'choice',
+        options: [
+          {
+            value: 'intensive',
+            label: 'Intensive (confined)',
+            description: 'Zero-grazing pen/house; fed cut grass/browse plus full concentrate supplement.',
+          },
+          {
+            value: 'semi_intensive',
+            label: 'Semi-intensive (grazing plus supplement)',
+            description: 'Daytime grazing/browsing plus measured morning or evening concentrate.',
+          },
+          {
+            value: 'free_grazing',
+            label: 'Free grazing',
+            description: 'Mostly free-range pasture and browse with light evening supplement.',
+          },
+        ],
+      },
+      {
+        id: 'number_of_goats',
+        question: 'How many goats are you feeding?',
+        helperText: 'Used to calculate daily concentrate per herd and how long this batch lasts.',
+        type: 'number_input',
+        unit: 'goats',
+        min: 1,
+        max: 20000,
+        step: 1,
+        presets: [5, 15, 30, 60, 120],
+        defaultValue: '15',
+      },
+      {
+        id: 'avg_body_weight_kg',
+        question: 'What is their average body weight?',
+        helperText: 'Enter live weight per goat in kilograms (kg) to calculate concentrate and roughage ranges.',
+        type: 'number_input',
+        unit: 'kg',
+        min: 2,
+        max: 150,
+        step: 1,
+        presets: [6, 12, 22, 35, 50],
+        defaultValue: '25',
+      },
+      {
+        id: 'daily_milk_yield_litres',
+        question: 'What is the average daily milk yield per lactating doe?',
+        helperText: 'Litres of milk produced per doe per day adjusts dairy concentrate allowance.',
+        type: 'number_input',
+        unit: 'litres/day',
+        min: 0.2,
+        max: 10,
+        step: 0.2,
+        presets: [0.5, 1.0, 1.5, 2.5, 4.0],
+        defaultValue: '1.5',
+        condition: (answers) => answers.stage === 'lactating_doe',
       },
       ...SHARED_END_STEPS,
     ],

@@ -98,6 +98,17 @@ export async function ensureSeededLazily(): Promise<void> {
           ),
         )
         .limit(1);
+      const existingGoat = await db
+        .select({ id: nutrientRequirements.id })
+        .from(nutrientRequirements)
+        .where(
+          and(
+            eq(nutrientRequirements.animal, 'goat'),
+            eq(nutrientRequirements.purpose, 'dairy'),
+            eq(nutrientRequirements.stage, 'lactating_doe'),
+          ),
+        )
+        .limit(1);
       if (
         existing.length === 0 ||
         existingTurkey.length === 0 ||
@@ -105,7 +116,8 @@ export async function ensureSeededLazily(): Promise<void> {
         existingDucks.length === 0 ||
         existingCow.length === 0 ||
         existingRabbit.length === 0 ||
-        existingCatfish.length === 0
+        existingCatfish.length === 0 ||
+        existingGoat.length === 0
       ) {
         await ensureSeedData();
       }
@@ -294,7 +306,12 @@ export async function ensureSupplementsSeededLazily(): Promise<void> {
         .select({ id: vetMedicines.id })
         .from(vetMedicines)
         .limit(1);
-      if (existingSupp.length === 0 || existingVet.length === 0) {
+      const existingGoatVet = await db
+        .select({ id: vetMedicines.id })
+        .from(vetMedicines)
+        .where(eq(vetMedicines.animal, 'goat'))
+        .limit(1);
+      if (existingSupp.length === 0 || existingVet.length === 0 || existingGoatVet.length === 0) {
         await ensureSupplementsAndVetSeeded();
       }
     })().catch((err) => {

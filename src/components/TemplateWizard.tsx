@@ -85,6 +85,7 @@ export function TemplateWizard({
   const canGoNext = useMemo(() => {
     if (!currentStep) return false;
     if (currentStep.type === 'choice') {
+      if (currentStep.optional) return true;
       const chosen = answers[currentStep.id];
       return Boolean(chosen && currentOptions.some((o) => o.value === chosen));
     }
@@ -131,6 +132,21 @@ export function TemplateWizard({
         };
         if (weightSuggestions[value] && !prev.avg_body_weight_kg) {
           next.avg_body_weight_kg = weightSuggestions[value];
+        }
+      }
+      if (stepId === 'stage' && template.id === 'goat') {
+        const goatWeights: Record<string, string> = {
+          kid: '6',
+          weaner: '12',
+          grower: '20',
+          finisher: '32',
+          growing_doe: '22',
+          pregnant_doe: '35',
+          lactating_doe: '38',
+          breeding_buck: '45',
+        };
+        if (goatWeights[value] && !prev.avg_body_weight_kg) {
+          next.avg_body_weight_kg = goatWeights[value];
         }
       }
       return next;
@@ -302,6 +318,30 @@ export function TemplateWizard({
                   </button>
                 );
               })}
+
+              {currentStep.optional && (
+                <div className="pt-1 flex items-center justify-between gap-3">
+                  {answers[currentStep.id] ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAnswers((prev) => {
+                          const next = { ...prev };
+                          delete next[currentStep.id];
+                          return next;
+                        })
+                      }
+                      className="min-h-[44px] px-3 text-xs font-semibold text-[#A4B5A8] hover:text-[#EEF3EE] underline underline-offset-4"
+                    >
+                      Clear selection (skip this step)
+                    </button>
+                  ) : (
+                    <span className="text-xs text-[#96A89A]">
+                      Optional step — tap Continue to skip.
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

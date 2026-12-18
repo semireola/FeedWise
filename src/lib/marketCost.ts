@@ -33,6 +33,7 @@ function getAnimalCountFromAnswers(answers?: Record<string, string | number | bo
     answers.number_of_pigs ??
     answers.number_of_birds ??
     answers.number_of_cattle ??
+    answers.number_of_goats ??
     answers.number_of_rabbits ??
     answers.number_of_fish;
   const num = Number(raw);
@@ -76,6 +77,13 @@ function getStageFallbackDailyKgPerAnimal(animal: string, stage: string): number
     if (stage === 'calf') return 1.8;
     if (stage === 'lactating_cow') return 9.0;
     return 6.5;
+  }
+  if (animal === 'goat') {
+    if (stage === 'kid') return 0.12;
+    if (stage === 'weaner') return 0.22;
+    if (stage === 'lactating_doe') return 0.85;
+    if (stage === 'finisher') return 0.55;
+    return 0.4;
   }
   if (animal === 'catfish') {
     if (stage === 'fry') return 0.0002;

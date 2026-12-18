@@ -141,6 +141,11 @@ export function FormulaResultsView({
         estimatedDailyKg: reopenedFormula.resultJson.estimatedDailyKg,
         estimatedDaysLast: reopenedFormula.resultJson.estimatedDaysLast,
         estimatedPerAnimalLabel: reopenedFormula.resultJson.estimatedPerAnimalLabel,
+        requirementNotes: reopenedFormula.resultJson.requirementNotes,
+        requirementVerified: reopenedFormula.resultJson.requirementVerified,
+        roughageRecommendation: reopenedFormula.resultJson.roughageRecommendation,
+        acidosisWarning: reopenedFormula.resultJson.acidosisWarning,
+        caPRatio: reopenedFormula.resultJson.caPRatio,
         ingredients: cleanBaseLines,
         nutrientAnalysis: reopenedFormula.resultJson.nutrientAnalysis ?? [],
         mixingNotes: reopenedFormula.resultJson.mixingNotes ?? [],
@@ -317,9 +322,17 @@ export function FormulaResultsView({
       animal: submission.animal,
       purpose: submission.answers.purpose ?? result.purpose,
       stage: submission.answers.stage ?? result.stage,
+      feedingSystem: submission.answers.feeding_system,
       formulaLines: result.ingredients ?? [],
     });
-  }, [supplements, result, submission.animal, submission.answers.purpose, submission.answers.stage]);
+  }, [
+    supplements,
+    result,
+    submission.animal,
+    submission.answers.purpose,
+    submission.answers.stage,
+    submission.answers.feeding_system,
+  ]);
 
   const { medicines: applicableVetMedicines, layingBirdBlocked } = useMemo(
     () =>
@@ -430,6 +443,11 @@ export function FormulaResultsView({
           estimatedPerAnimalLabel: displayedResult.estimatedPerAnimalLabel,
           recommendedPelletSize: displayedResult.recommendedPelletSize,
           feedRoleLabel: displayedResult.feedRoleLabel,
+          requirementNotes: displayedResult.requirementNotes,
+          requirementVerified: displayedResult.requirementVerified,
+          roughageRecommendation: displayedResult.roughageRecommendation,
+          acidosisWarning: displayedResult.acidosisWarning,
+          caPRatio: displayedResult.caPRatio,
           customPricesByIngredientId:
             Object.keys(customPricesByIngredientId).length > 0
               ? customPricesByIngredientId
@@ -463,8 +481,20 @@ export function FormulaResultsView({
     if (!displayedResult || !displayedResult.feasible) return '';
     const extraMeta: string[] = [];
     if (displayedResult.feedRoleLabel) extraMeta.push(`Role: ${displayedResult.feedRoleLabel}`);
+    if (displayedResult.caPRatio != null) {
+      extraMeta.push(`Ca:P Ratio: ${displayedResult.caPRatio}:1`);
+    }
     if (displayedResult.recommendedPelletSize) {
       extraMeta.push(`Recommended Pellet Size: ${displayedResult.recommendedPelletSize}`);
+    }
+    if (displayedResult.roughageRecommendation) {
+      const rr = displayedResult.roughageRecommendation;
+      extraMeta.push(
+        `Daily Forage (${rr.forageExamples}): ${rr.dailyAmountPerAnimalLabel}${rr.dailyAmountHerdLabel ? ` | Herd: ${rr.dailyAmountHerdLabel}` : ''}`,
+      );
+    }
+    if (displayedResult.acidosisWarning) {
+      extraMeta.push(`Note: ${displayedResult.acidosisWarning}`);
     }
     const kgEstimateLine =
       displayedResult.estimatedDailyKg && displayedResult.estimatedDaysLast
@@ -556,6 +586,31 @@ export function FormulaResultsView({
   const cattleCount = Number(submission.answers.number_of_cattle);
   const cattleAvgWeight = Number(submission.answers.avg_body_weight_kg);
   const cattleMilkYield = Number(submission.answers.daily_milk_yield_litres);
+  const goatCount = Number(submission.answers.number_of_goats);
+  const goatAvgWeight = Number(submission.answers.avg_body_weight_kg);
+  const goatMilkYield = Number(submission.answers.daily_milk_yield_litres);
+  const goatBreedLabel =
+    submission.answers.breed_type === 'west_african_dwarf'
+      ? 'West African Dwarf'
+      : submission.answers.breed_type === 'red_sokoto'
+        ? 'Red Sokoto'
+        : submission.answers.breed_type === 'sahel'
+          ? 'Sahel'
+          : submission.answers.breed_type === 'boer'
+            ? 'Boer'
+            : submission.answers.breed_type === 'crossbred'
+              ? 'Crossbred'
+              : submission.answers.breed_type === 'other'
+                ? 'Other breed'
+                : '';
+  const goatSystemLabel =
+    submission.answers.feeding_system === 'intensive'
+      ? 'Intensive (confined)'
+      : submission.answers.feeding_system === 'semi_intensive'
+        ? 'Semi-intensive'
+        : submission.answers.feeding_system === 'free_grazing'
+          ? 'Free grazing'
+          : '';
   const rabbitCount = Number(submission.answers.number_of_rabbits);
   const rabbitAvgWeight = Number(submission.answers.avg_body_weight_kg);
   const fishCount = Number(submission.answers.number_of_fish);
@@ -750,6 +805,23 @@ export function FormulaResultsView({
                         : ''}
                     </p>
                   )}
+                {submission.animal === 'goat' &&
+                  Number.isFinite(goatCount) &&
+                  goatCount > 0 && (
+                    <p className="mt-1 text-sm text-[#A4B5A8] tabular-nums print:text-gray-700">
+                      Herd: {goatCount} goats
+                      {Number.isFinite(goatAvgWeight) && goatAvgWeight > 0
+                        ? ` · ${goatAvgWeight} kg avg`
+                        : ''}
+                      {goatSystemLabel ? ` · ${goatSystemLabel}` : ''}
+                      {goatBreedLabel ? ` · ${goatBreedLabel}` : ''}
+                      {submission.answers.stage === 'lactating_doe' &&
+                      Number.isFinite(goatMilkYield) &&
+                      goatMilkYield > 0
+                        ? ` · ${goatMilkYield} L milk/day`
+                        : ''}
+                    </p>
+                  )}
                 {submission.animal === 'rabbit' &&
                   Number.isFinite(rabbitCount) &&
                   rabbitCount > 0 && (
@@ -778,6 +850,61 @@ export function FormulaResultsView({
               <div className="mt-4 p-3.5 rounded-xl bg-[#173322] border border-[#2C5A3E] text-xs sm:text-sm text-[#8CE0AC] print:bg-gray-100 print:border-gray-300 print:text-black">
                 <span className="font-bold">Ruminant Feed Role: </span>
                 <span>{result.feedRoleLabel}</span>
+              </div>
+            )}
+
+            {result.roughageRecommendation && (
+              <div className="mt-4 p-4 rounded-xl bg-[#101712] border border-[#2C5A3E] space-y-2.5 print:bg-gray-50 print:border-gray-300">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs sm:text-sm font-bold text-[#8CE0AC] print:text-black">
+                    Daily Forage / Roughage &amp; Concentrate Plan
+                  </div>
+                  {result.caPRatio != null && (
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-[#173322] border border-[#2C5A3E] text-[#8CE0AC] tabular-nums print:bg-gray-200 print:text-black">
+                      Ca:P {result.caPRatio}:1
+                    </span>
+                  )}
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 text-xs text-[#D3DFD6] print:text-black">
+                  <div className="p-2.5 rounded-lg bg-[#151E18] border border-[#26342A] print:bg-white print:border-gray-200">
+                    <div className="text-[11px] text-[#A4B5A8] print:text-gray-600">
+                      Daily Concentrate Allowance
+                    </div>
+                    <div className="mt-0.5 font-semibold text-[#EEF3EE] tabular-nums print:text-black">
+                      {result.estimatedDailyKg != null
+                        ? `${result.estimatedDailyKg} kg/day for herd`
+                        : 'Feed alongside forage'}
+                      {result.estimatedPerAnimalLabel ? ` (${result.estimatedPerAnimalLabel})` : ''}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-[#151E18] border border-[#26342A] print:bg-white print:border-gray-200">
+                    <div className="text-[11px] text-[#A4B5A8] print:text-gray-600">
+                      Daily Forage / Roughage
+                    </div>
+                    <div className="mt-0.5 font-semibold text-[#EEF3EE] tabular-nums print:text-black">
+                      {result.roughageRecommendation.dailyAmountPerAnimalLabel}
+                      {result.roughageRecommendation.dailyAmountHerdLabel
+                        ? ` (${result.roughageRecommendation.dailyAmountHerdLabel})`
+                        : ''}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-xs text-[#C7D3CA] print:text-gray-700">
+                  <span className="font-semibold text-[#EEF3EE] print:text-black">
+                    Recommended roughage:{' '}
+                  </span>
+                  {result.roughageRecommendation.forageExamples}. {result.roughageRecommendation.notes}
+                </p>
+              </div>
+            )}
+
+            {result.acidosisWarning && (
+              <div className="mt-3 p-3.5 rounded-xl bg-[#2B2113] border border-[#6E4D1F] text-xs sm:text-sm text-[#F5C57A] flex items-start gap-2.5 print:bg-amber-50 print:border-amber-300 print:text-black">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold">Acidosis &amp; Rumen Safety: </span>
+                  <span>{result.acidosisWarning}</span>
+                </div>
               </div>
             )}
 
@@ -821,7 +948,11 @@ export function FormulaResultsView({
                 </div>
                 {result.estimatedDailyKg != null && (
                   <div className="p-3.5 sm:p-4 rounded-xl bg-[#101712] border border-[#26342A] print:bg-gray-50 print:border-gray-200">
-                    <div className="text-xs text-[#A4B5A8] print:text-gray-600">Est. Daily Feed</div>
+                    <div className="text-xs text-[#A4B5A8] print:text-gray-600">
+                      {submission.animal === 'goat'
+                        ? 'Est. Daily Concentrate'
+                        : 'Est. Daily Feed'}
+                    </div>
                     <div className="mt-1 font-mono text-lg sm:text-xl font-bold text-[#EEF3EE] tabular-nums print:text-black">
                       ~{result.estimatedDailyKg} kg/day
                     </div>
@@ -997,10 +1128,17 @@ export function FormulaResultsView({
 
           {/* Nutrient Analysis vs Requirement */}
           <section className="bg-[#151E18] border border-[#26342A] rounded-2xl overflow-hidden print-break-inside-avoid print:bg-white print:border-gray-300 print:text-black">
-            <div className="px-5 py-4 border-b border-[#223026] print:border-gray-200 flex items-baseline justify-between gap-4">
-              <h2 className="text-lg font-bold text-[#EEF3EE] print:text-black">
-                Nutrient Analysis vs Requirement
-              </h2>
+            <div className="px-5 py-4 border-b border-[#223026] print:border-gray-200 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-[#EEF3EE] print:text-black">
+                  Nutrient Analysis vs Requirement
+                </h2>
+                {result.requirementVerified === false && (
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#2B2113] border border-[#6E4D1F] text-[#F5C57A] print:bg-amber-100 print:text-black">
+                    Adapted NRC target — monitor body condition
+                  </span>
+                )}
+              </div>
               <span className="text-xs text-[#A4B5A8] print:text-gray-600">Per kg feed</span>
             </div>
 

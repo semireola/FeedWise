@@ -116,6 +116,15 @@ export function HealthProgramCard({
             </span>
           </div>
 
+          {animal === 'goat' && (
+            <div className="p-3.5 rounded-xl bg-[#2E1815] border border-[#663129] text-xs sm:text-sm text-[#F4A194] flex items-start gap-2.5 print:bg-red-50 print:border-red-300 print:text-red-900">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                <strong>Goat Species &amp; Route Warning:</strong> Never give cattle or pig dewormer products to goats by the wrong route (such as pour-on or pig water packs given orally/injected). Goats often clear medicines faster than cattle or sheep—double doses (like fenbendazole at 10 mg/kg) require longer meat and milk withdrawal periods.
+              </span>
+            </div>
+          )}
+
           {layingBirdBlocked && (
             <div className="p-3.5 rounded-xl bg-[#2E1815] border border-[#663129] text-xs sm:text-sm text-[#F4A194] flex items-start gap-2.5 print:bg-red-50 print:border-red-300 print:text-red-900">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />

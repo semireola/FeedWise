@@ -56,7 +56,11 @@ function getPrimaryRole(ing: Ingredient): SubstitutionRole {
 
 function isIngredientSuitable(ing: Ingredient, animal: AnimalId, stage: string): boolean {
   if (!ing.suitableFor.includes(animal)) return false;
-  if (animal === 'cow' && stage === 'calf' && ing.name.toLowerCase().includes('urea')) {
+  if (
+    ing.name.toLowerCase().includes('urea') &&
+    ((animal === 'cow' && stage === 'calf') ||
+      (animal === 'goat' && (stage === 'kid' || stage === 'weaner')))
+  ) {
     return false;
   }
   return true;

@@ -65,6 +65,7 @@ export const nutrientRequirements = pgTable(
     methionineMin: real('methionine_min'),
     methionineMax: real('methionine_max'),
     notes: text('notes'),
+    verified: boolean('verified').notNull().default(true),
     createdAt: timestamp('created_at').defaultNow().notNull(),
   },
   (table) => [
@@ -197,6 +198,16 @@ export interface SavedFormulaResultJson {
   feedingNotes?: string[];
   recommendedPelletSize?: string;
   feedRoleLabel?: string;
+  requirementNotes?: string | null;
+  requirementVerified?: boolean;
+  roughageRecommendation?: {
+    forageExamples: string;
+    dailyAmountPerAnimalLabel: string;
+    dailyAmountHerdLabel?: string;
+    notes: string;
+  };
+  acidosisWarning?: string;
+  caPRatio?: number;
   nutrientTarget?: {
     crudeProteinMin: number | null;
     crudeProteinMax: number | null;

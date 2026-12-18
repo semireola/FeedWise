@@ -41,6 +41,7 @@ export interface NutrientRequirement {
   methionineMin: number | null;
   methionineMax: number | null;
   notes: string | null;
+  verified?: boolean;
 }
 
 export interface Profile {
@@ -84,6 +85,13 @@ export interface FormulationDeficit {
   unit: string;
 }
 
+export interface RoughageRecommendation {
+  forageExamples: string;
+  dailyAmountPerAnimalLabel: string;
+  dailyAmountHerdLabel?: string;
+  notes: string;
+}
+
 export interface FormulationResponse {
   feasible: boolean;
   animal: AnimalId;
@@ -101,8 +109,12 @@ export interface FormulationResponse {
   mixingNotes?: string[];
   feedingNotes?: string[];
   requirementNotes?: string | null;
+  requirementVerified?: boolean;
   recommendedPelletSize?: string;
   feedRoleLabel?: string;
+  roughageRecommendation?: RoughageRecommendation;
+  acidosisWarning?: string;
+  caPRatio?: number;
   // When infeasible
   reason?: string;
   deficits?: FormulationDeficit[];
@@ -316,6 +328,11 @@ export interface SavedFormula {
     feedingNotes?: string[];
     recommendedPelletSize?: string;
     feedRoleLabel?: string;
+    requirementNotes?: string | null;
+    requirementVerified?: boolean;
+    roughageRecommendation?: RoughageRecommendation;
+    acidosisWarning?: string;
+    caPRatio?: number;
     nutrientTarget?: Partial<NutrientRequirement> | null;
   };
 }

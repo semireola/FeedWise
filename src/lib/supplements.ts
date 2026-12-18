@@ -95,18 +95,35 @@ export function formulaIsHighConcentrateCow(
   animal: string,
   purpose: string,
   stage: string,
+  feedingSystem?: string,
 ): boolean {
-  if (animal !== 'cow') return false;
-  const targetStage =
-    (purpose === 'dairy' && stage === 'lactating_cow') ||
-    (purpose === 'beef' && stage === 'finisher');
-  if (!targetStage) return false;
-  const totalPct = lines.reduce((s, l) => s + l.inclusionPct, 0) || 100;
-  const foragePct = lines
-    .filter((l) => l.category.toLowerCase() === 'forage')
-    .reduce((s, l) => s + l.inclusionPct, 0);
-  const concentrateShare = (totalPct - foragePct) / totalPct;
-  return concentrateShare >= 0.5;
+  if (animal === 'cow') {
+    const targetStage =
+      (purpose === 'dairy' && stage === 'lactating_cow') ||
+      (purpose === 'beef' && stage === 'finisher');
+    if (!targetStage) return false;
+    const totalPct = lines.reduce((s, l) => s + l.inclusionPct, 0) || 100;
+    const foragePct = lines
+      .filter((l) => l.category.toLowerCase().includes('forage'))
+      .reduce((s, l) => s + l.inclusionPct, 0);
+    const concentrateShare = (totalPct - foragePct) / totalPct;
+    return concentrateShare >= 0.5;
+  }
+
+  if (animal === 'goat') {
+    // Only lactating does and finishing goats on high-concentrate diets
+    const targetStage = stage === 'lactating_doe' || stage === 'finisher';
+    if (!targetStage) return false;
+    if (feedingSystem === 'free_grazing') return false;
+    const totalPct = lines.reduce((s, l) => s + l.inclusionPct, 0) || 100;
+    const foragePct = lines
+      .filter((l) => l.category.toLowerCase().includes('forage'))
+      .reduce((s, l) => s + l.inclusionPct, 0);
+    const concentrateShare = (totalPct - foragePct) / totalPct;
+    return concentrateShare >= 0.5;
+  }
+
+  return false;
 }
 
 export function filterApplicableSupplements(
@@ -115,15 +132,17 @@ export function filterApplicableSupplements(
     animal: string;
     purpose: string;
     stage: string;
+    feedingSystem?: string;
     formulaLines: FormulatedIngredientLine[];
   },
 ): Supplement[] {
   const hasFatOrFish = formulaHasFatOrFishMeal(ctx.formulaLines);
-  const isHighConcCow = formulaIsHighConcentrateCow(
+  const isHighConcRuminant = formulaIsHighConcentrateCow(
     ctx.formulaLines,
     ctx.animal,
     ctx.purpose,
     ctx.stage,
+    ctx.feedingSystem,
   );
 
   return allSupplements.filter((supp) => {
@@ -141,7 +160,7 @@ export function filterApplicableSupplements(
       if (rule.requiresFatOrFishMeal && !hasFatOrFish) {
         return false;
       }
-      if (rule.highConcentrateOnly && !isHighConcCow) {
+      if (rule.highConcentrateOnly && !isHighConcRuminant) {
         return false;
       }
       return true;
@@ -404,6 +423,7 @@ export function getAnimalCountFromWizardAnswers(
     answers.number_of_pigs ??
     answers.number_of_birds ??
     answers.number_of_cattle ??
+    answers.number_of_goats ??
     answers.number_of_rabbits ??
     answers.number_of_fish;
   const num = Number(raw);
@@ -444,6 +464,7 @@ export function getDefaultBodyWeightKg(
     }
   }
   if (animal === 'cow') return 350;
+  if (animal === 'goat') return 25;
   if (animal === 'pigs') return 35;
   if (animal === 'rabbit') return 2.0;
   if (animal === 'catfish') return 0.25;

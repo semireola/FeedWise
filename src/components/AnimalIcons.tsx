@@ -91,5 +91,20 @@ export function AnimalIcon({ animal, className = 'w-12 h-12' }: AnimalIconProps)
           <path d="M29 24L33 17L36 24" fill="#B8CCC4" stroke="#1F4D32" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       );
+    case 'goat':
+      return (
+        <svg viewBox="0 0 64 64" fill="none" className={className} aria-hidden="true">
+          <path d="M23 19C20 11 15 8 11 10" stroke="#7A5B3E" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M41 19C44 11 49 8 53 10" stroke="#7A5B3E" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M19 23L9 28L16 33" fill="#EFE8DC" stroke="#1F4D32" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M45 23L55 28L48 33" fill="#EFE8DC" stroke="#1F4D32" strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M20 20C20 17 44 17 44 20L42 40C41 46 37 49 32 49C27 49 23 46 22 40L20 20Z" fill="#F4EFE6" stroke="#1F4D32" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M28 49L32 56L36 49" fill="#D8CEBE" stroke="#1F4D32" strokeWidth="2.2" strokeLinejoin="round" />
+          <ellipse cx="32" cy="43" rx="6.5" ry="4.5" fill="#E6D2C7" stroke="#1F4D32" strokeWidth="2" />
+          <path d="M29.5 42.5L32 44.5L34.5 42.5" stroke="#1F4D32" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="25.5" cy="29.5" r="2.1" fill="#1F4D32" />
+          <circle cx="38.5" cy="29.5" r="2.1" fill="#1F4D32" />
+        </svg>
+      );
   }
 }

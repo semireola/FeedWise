@@ -358,15 +358,27 @@ export function getSpeciesIngredientCap(
   }
 
   if (lowerName.includes('cottonseed') || lowerName.includes('csc')) {
-    if (animal !== 'cow') {
+    if (animal === 'cow') {
       return {
-        maxPct: Math.min(baseMax, 10),
-        reason: 'Max 10% Cottonseed Cake (CSC) in non-ruminants to avoid gossypol toxicity.',
+        maxPct: Math.min(baseMax, 25),
+        reason: 'Up to 25% Cottonseed Cake allowed for adult cattle ruminants.',
+      };
+    }
+    if (animal === 'goat') {
+      if (stage === 'kid' || stage === 'weaner') {
+        return {
+          maxPct: Math.min(baseMax, 10),
+          reason: 'Max 10% Cottonseed Cake (CSC) in young goat kids/weaners to limit gossypol risk.',
+        };
+      }
+      return {
+        maxPct: Math.min(baseMax, 20),
+        reason: 'Up to 20% Cottonseed Cake allowed for mature goats.',
       };
     }
     return {
-      maxPct: Math.min(baseMax, 25),
-      reason: 'Up to 25% Cottonseed Cake allowed for adult ruminants.',
+      maxPct: Math.min(baseMax, 10),
+      reason: 'Max 10% Cottonseed Cake (CSC) in non-ruminants to avoid gossypol toxicity.',
     };
   }
 
@@ -379,7 +391,7 @@ export function getSpeciesIngredientCap(
     }
     return {
       maxPct: Math.min(baseMax, 30),
-      reason: 'Must be fermented 3–5 days and sun-dried; max 30% in pigs, cattle, and rabbits.',
+      reason: 'Must be fermented 3–5 days and sun-dried; max 30% in pigs, cattle, goats, and rabbits.',
     };
   }
 
@@ -402,10 +414,20 @@ export function getSpeciesIngredientCap(
   }
 
   if (lowerName.includes('urea')) {
-    if (animal !== 'cow' || stage === 'calf') {
+    if (
+      (animal !== 'cow' && animal !== 'goat') ||
+      (animal === 'cow' && stage === 'calf') ||
+      (animal === 'goat' && (stage === 'kid' || stage === 'weaner'))
+    ) {
       return {
         maxPct: 0,
-        reason: 'Feed-grade urea is toxic to non-ruminants and young calves without a mature rumen.',
+        reason: 'Feed-grade urea is toxic to non-ruminants, young calves, and goat kids/weaners without a mature rumen.',
+      };
+    }
+    if (animal === 'goat') {
+      return {
+        maxPct: Math.min(baseMax, 1.0),
+        reason: 'Strict 1.0% max urea safety cap for mature goats.',
       };
     }
     return {
@@ -456,11 +478,19 @@ function buildMixingAndFeedingNotes(
   batchKg: number,
   lines: FormulatedIngredientLine[],
   answers?: Record<string, string>,
+  caPRatio?: number,
 ): {
   mixingNotes: string[];
   feedingNotes: string[];
   recommendedPelletSize?: string;
   feedRoleLabel?: string;
+  roughageRecommendation?: {
+    forageExamples: string;
+    dailyAmountPerAnimalLabel: string;
+    dailyAmountHerdLabel?: string;
+    notes: string;
+  };
+  acidosisWarning?: string;
   estimatedDailyKg?: number;
   estimatedDaysLast?: number;
   estimatedPerAnimalLabel?: string;
@@ -507,6 +537,10 @@ function buildMixingAndFeedingNotes(
     mixingNotes.push(
       'Chop grass/hay forage to 2–5 cm lengths if mixing directly into a total ration, or serve the milled concentrate separately in troughs alongside long forage.',
     );
+  } else if (animal === 'goat') {
+    mixingNotes.push(
+      'Coarse-crack grains (do not grind to powdery flour) and mix thoroughly with protein meals and minerals so goats cannot sort fines from coarse pieces.',
+    );
   } else if (animal === 'catfish') {
     mixingNotes.push(
       `Grind all ingredients to a fine flour, mix thoroughly with clean warm water (or binder/oil), and extrude/pellet to ${getCatfishPelletSize(stage)}; sun-dry or oven-dry below 10% moisture.`,
@@ -520,6 +554,15 @@ function buildMixingAndFeedingNotes(
   const feedingNotes: string[] = [];
   let recommendedPelletSize: string | undefined;
   let feedRoleLabel: string | undefined;
+  let roughageRecommendation:
+    | {
+        forageExamples: string;
+        dailyAmountPerAnimalLabel: string;
+        dailyAmountHerdLabel?: string;
+        notes: string;
+      }
+    | undefined;
+  let acidosisWarning: string | undefined;
   let estimatedDailyKg: number | undefined;
   let estimatedDaysLast: number | undefined;
   let estimatedPerAnimalLabel: string | undefined;
@@ -692,6 +735,150 @@ function buildMixingAndFeedingNotes(
         `Estimated concentrate allowance for ${cattleCount} cattle (${avgWeight} kg avg${milkText}): ~${herdDailyKg.toFixed(1)} kg/day (~${dailyPerHeadKg.toFixed(1)} kg/head/day). This ${batchKg} kg batch lasts roughly ${daysLast.toFixed(1)} days alongside roughage.`,
       );
     }
+  } else if (animal === 'goat') {
+    feedRoleLabel =
+      'Goat Concentrate Supplement (feed alongside daily forage/roughage — not a complete feed)';
+
+    const goatCount = Number(answers?.number_of_goats);
+    const rawBw = Number(answers?.avg_body_weight_kg);
+    const avgWeight = Number.isFinite(rawBw) && rawBw > 0 ? rawBw : 25;
+    const milkYield = Number(answers?.daily_milk_yield_litres);
+    const feedingSystem = answers?.feeding_system || 'semi_intensive';
+
+    // Check high-starch grain/cassava share for acidosis precaution
+    const grainPct = lines
+      .filter((l) =>
+        /maize|sorghum|millet|cassava root/i.test(l.name),
+      )
+      .reduce((acc, l) => acc + l.inclusionPct, 0);
+
+    if (grainPct >= 45) {
+      acidosisWarning = `Acidosis Risk Warning (${grainPct.toFixed(1)}% grain/starch in concentrate): Too much grain or sudden ration jumps can cause dangerous rumen acidosis and bloat. Always offer hay or grass BEFORE grain, split into 2 equal meals, and step up concentrate slowly over 7–10 days.`;
+    } else {
+      acidosisWarning =
+        'Rumen Acidosis Precaution: Never feed concentrate alone on an empty stomach. Feed adequate long-stem forage/browse daily and introduce any concentrate changes over 7–10 days.';
+    }
+
+    if (stage === 'kid') {
+      feedingNotes.push(
+        'Creep concentrate for kids alongside dam milk (or replacer) and clean, tender browse leaves from week 2. Never feed urea to goat kids.',
+      );
+    } else if (stage === 'weaner') {
+      feedingNotes.push(
+        'Transition weaners smoothly over 7–10 days while keeping soft hay or browse available all day. Urea is excluded for weaners.',
+      );
+    } else if (stage === 'lactating_doe') {
+      feedingNotes.push(
+        'Split dairy/nursing doe concentrate into 2 meals (morning and evening milking) alongside unlimited green forage or legume hay.',
+      );
+    } else if (stage === 'pregnant_doe') {
+      feedingNotes.push(
+        'Keep concentrate moderate in early-mid pregnancy so does stay fit without excess fat; raise slightly in the final 4 weeks before kidding.',
+      );
+    } else if (stage === 'breeding_buck') {
+      feedingNotes.push(
+        'Keep concentrate controlled and balanced (~2:1 Ca:P) with plenty of grass/browse and clean water to keep breeding bucks active and prevent urinary stones.',
+      );
+    } else {
+      feedingNotes.push(
+        'Goats are browsing ruminants: serve this mix strictly as a concentrate supplement alongside daily cut grass, browse leaves, or hay.',
+      );
+    }
+
+    if (
+      caPRatio != null &&
+      ['growing_doe', 'pregnant_doe', 'lactating_doe', 'breeding_buck'].includes(stage)
+    ) {
+      feedingNotes.push(
+        `Mineral Balance: Formulated Ca:P ratio is ${caPRatio.toFixed(2)}:1 (target ~2:1 for does and bucks).`,
+      );
+    }
+
+    feedingNotes.push(acidosisWarning);
+
+    if (hasUrea) {
+      feedingNotes.push(
+        'Introduce this urea-containing supplement gradually over 10–14 days, ensure uniform mixing with zero lumps, and supply clean water 24/7.',
+      );
+    } else {
+      feedingNotes.push(
+        'Provide clean, fresh drinking water and a free-choice small-ruminant mineral lick at all times.',
+      );
+    }
+
+    // Roughage recommendation scaled by body weight (~8-12% BW fresh cut forage, or ~2.2-3.2% BW dry hay)
+    const freshLow = Math.max(0.5, avgWeight * 0.08);
+    const freshHigh = Math.max(0.8, avgWeight * 0.12);
+    const hayLow = Math.max(0.15, avgWeight * 0.022);
+    const hayHigh = Math.max(0.25, avgWeight * 0.032);
+    const validCount = Number.isFinite(goatCount) && goatCount > 0;
+
+    const systemRoughageNote =
+      feedingSystem === 'intensive'
+        ? 'Intensive (confined): Cut-and-carry wilted grass and browse 2–3 times daily in raised hay racks to keep feed clean off the pen floor.'
+        : feedingSystem === 'free_grazing'
+          ? 'Free grazing: Pasture and bush browse supply most daily roughage; offer supplemental hay or cut leaves in the pen at night.'
+          : 'Semi-intensive: Combine 4–6 hours of daytime grazing/browse with fresh cut grass or hay overnight.';
+
+    roughageRecommendation = {
+      forageExamples:
+        'Guinea grass (Panicum maximum), elephant / Napier grass, wilted cassava or Leucaena / Gliricidia browse leaves, or legume/grass hay',
+      dailyAmountPerAnimalLabel: `${freshLow.toFixed(1)}–${freshHigh.toFixed(1)} kg fresh forage/goat/day (or ${hayLow.toFixed(2)}–${hayHigh.toFixed(2)} kg dry hay)`,
+      dailyAmountHerdLabel: validCount
+        ? `${(freshLow * goatCount).toFixed(1)}–${(freshHigh * goatCount).toFixed(1)} kg fresh forage/herd/day (${goatCount} goats)`
+        : undefined,
+      notes: systemRoughageNote,
+    };
+
+    // Concentrate allowance by stage & feeding system (Intensive highest > Semi-intensive moderate > Free grazing lowest)
+    const systemKey =
+      feedingSystem === 'intensive' || feedingSystem === 'free_grazing'
+        ? feedingSystem
+        : 'semi_intensive';
+
+    const stageBwRates: Record<string, Record<'intensive' | 'semi_intensive' | 'free_grazing', number>> = {
+      kid: { intensive: 0.022, semi_intensive: 0.015, free_grazing: 0.009 },
+      weaner: { intensive: 0.024, semi_intensive: 0.016, free_grazing: 0.010 },
+      grower: { intensive: 0.020, semi_intensive: 0.013, free_grazing: 0.008 },
+      finisher: { intensive: 0.025, semi_intensive: 0.016, free_grazing: 0.010 },
+      growing_doe: { intensive: 0.019, semi_intensive: 0.013, free_grazing: 0.008 },
+      pregnant_doe: { intensive: 0.018, semi_intensive: 0.012, free_grazing: 0.007 },
+      lactating_doe: { intensive: 0.018, semi_intensive: 0.012, free_grazing: 0.007 },
+      breeding_buck: { intensive: 0.015, semi_intensive: 0.010, free_grazing: 0.006 },
+    };
+
+    const rateTable = stageBwRates[stage] ?? stageBwRates.grower;
+    let dailyPerGoatKg = Math.max(0.08, avgWeight * rateTable[systemKey]);
+
+    if (stage === 'lactating_doe') {
+      const yieldLitres = Number.isFinite(milkYield) && milkYield > 0 ? milkYield : 1.5;
+      const milkMultiplier =
+        systemKey === 'intensive' ? 0.35 : systemKey === 'semi_intensive' ? 0.25 : 0.15;
+      dailyPerGoatKg = Math.max(0.25, dailyPerGoatKg + yieldLitres * milkMultiplier);
+    }
+
+    if (validCount) {
+      const herdDailyKg = dailyPerGoatKg * goatCount;
+      const daysLast = batchKg / Math.max(0.08, herdDailyKg);
+      estimatedDailyKg = Number(herdDailyKg.toFixed(2));
+      estimatedDaysLast = Number(daysLast.toFixed(1));
+      estimatedPerAnimalLabel = `~${dailyPerGoatKg.toFixed(2)} kg/goat/day`;
+      const sysLabel =
+        systemKey === 'intensive'
+          ? 'Intensive'
+          : systemKey === 'free_grazing'
+            ? 'Free grazing'
+            : 'Semi-intensive';
+      const milkText =
+        stage === 'lactating_doe' && Number.isFinite(milkYield) && milkYield > 0
+          ? ` yielding ${milkYield} L milk/day`
+          : '';
+      feedingNotes.push(
+        `Daily Concentrate Allowance (${sysLabel} · ${goatCount} goats @ ${avgWeight} kg avg${milkText}): ~${dailyPerGoatKg.toFixed(2)} kg/goat/day (${herdDailyKg.toFixed(2)} kg/herd/day). This ${batchKg} kg batch lasts ~${daysLast.toFixed(1)} days alongside ${roughageRecommendation.dailyAmountPerAnimalLabel}.`,
+      );
+    } else {
+      estimatedPerAnimalLabel = `~${dailyPerGoatKg.toFixed(2)} kg/goat/day`;
+    }
   } else if (animal === 'rabbit') {
     const rabbitCount = Number(answers?.number_of_rabbits);
     const avgWeight = Number(answers?.avg_body_weight_kg);
@@ -782,6 +969,8 @@ function buildMixingAndFeedingNotes(
     feedingNotes,
     recommendedPelletSize,
     feedRoleLabel,
+    roughageRecommendation,
+    acidosisWarning,
     estimatedDailyKg,
     estimatedDaysLast,
     estimatedPerAnimalLabel,
@@ -956,8 +1145,12 @@ export function formulateFeed(params: {
 
   const isBlockedForStage = (ing: Ingredient): boolean => {
     if (!ing.suitableFor.includes(animal)) return true;
-    // Calves (<3 months) do not yet have a mature rumen: block Feed-Grade Urea
-    if (animal === 'cow' && stage === 'calf' && ing.name.toLowerCase().includes('urea')) {
+    // Calves (<3 months) and goat kids/weaners do not yet have a mature rumen: block Feed-Grade Urea
+    if (
+      ing.name.toLowerCase().includes('urea') &&
+      ((animal === 'cow' && stage === 'calf') ||
+        (animal === 'goat' && (stage === 'kid' || stage === 'weaner')))
+    ) {
       return true;
     }
     return false;
@@ -1104,6 +1297,73 @@ export function formulateFeed(params: {
     });
   }
 
+  // Goat ruminant safety constraints: urea <= 1.0%, high-starch grain/cassava cap, and ~2:1 Ca:P for does & bucks
+  if (animal === 'goat') {
+    candidates.forEach((ing, idx) => {
+      if (ing.name.toLowerCase().includes('urea')) {
+        const ureaCap = Math.min(0.01, upper[idx]);
+        const ureaCoeffs = new Array(n).fill(0);
+        ureaCoeffs[idx] = 1;
+        constraints.push({
+          coeffs: ureaCoeffs,
+          sense: '<=',
+          rhs: Math.max(0, ureaCap - lower[idx]),
+        });
+      }
+    });
+
+    // Limit high-starch cereal grains + cassava root meal to max 62% of concentrate to reduce acidosis risk
+    const starchIndices = candidates
+      .map((ing, idx) =>
+        /maize|sorghum|millet|cassava root/i.test(ing.name) &&
+        !ing.name.toLowerCase().includes('offal')
+          ? idx
+          : -1,
+      )
+      .filter((idx) => idx >= 0);
+
+    if (starchIndices.length > 0) {
+      const maxStarchShare = stage === 'breeding_buck' ? 0.5 : 0.62;
+      const baseStarch = starchIndices.reduce((acc, idx) => acc + lower[idx], 0);
+      const starchCoeffs = new Array(n).fill(0);
+      for (const idx of starchIndices) starchCoeffs[idx] = 1;
+      constraints.push({
+        coeffs: starchCoeffs,
+        sense: '<=',
+        rhs: Math.max(0, maxStarchShare - baseStarch),
+      });
+    }
+
+    // Keep Ca:P ratio ~2:1 (1.75:1 to 2.30:1) for does and bucks
+    if (
+      stage === 'growing_doe' ||
+      stage === 'pregnant_doe' ||
+      stage === 'lactating_doe' ||
+      stage === 'breeding_buck'
+    ) {
+      const minRatio = 1.75;
+      const maxRatio = 2.3;
+      const baseMinDiff = candidates.reduce(
+        (acc, ing, j) => acc + (ing.calcium - minRatio * ing.phosphorus) * lower[j],
+        0,
+      );
+      const baseMaxDiff = candidates.reduce(
+        (acc, ing, j) => acc + (ing.calcium - maxRatio * ing.phosphorus) * lower[j],
+        0,
+      );
+      constraints.push({
+        coeffs: candidates.map((ing) => ing.calcium - minRatio * ing.phosphorus),
+        sense: '>=',
+        rhs: -baseMinDiff,
+      });
+      constraints.push({
+        coeffs: candidates.map((ing) => ing.calcium - maxRatio * ing.phosphorus),
+        sense: '<=',
+        rhs: -baseMaxDiff,
+      });
+    }
+  }
+
   // 4) Nutrient min/max constraints (rabbits enforce strict min crude fibre in every stage)
   for (const spec of NUTRIENT_SPECS) {
     const baseVal = candidates.reduce(
@@ -1201,15 +1461,21 @@ export function formulateFeed(params: {
     };
   });
 
+  const totalCa = candidates.reduce((acc, ing, j) => acc + Number(ing.calcium) * x[j], 0);
+  const totalP = candidates.reduce((acc, ing, j) => acc + Number(ing.phosphorus) * x[j], 0);
+  const caPRatio = totalP > 0 ? Number((totalCa / totalP).toFixed(2)) : undefined;
+
   const {
     mixingNotes,
     feedingNotes,
     recommendedPelletSize,
     feedRoleLabel,
+    roughageRecommendation,
+    acidosisWarning,
     estimatedDailyKg,
     estimatedDaysLast,
     estimatedPerAnimalLabel,
-  } = buildMixingAndFeedingNotes(animal, purpose, stage, batchKg, lines, answers);
+  } = buildMixingAndFeedingNotes(animal, purpose, stage, batchKg, lines, answers, caPRatio);
 
   return {
     feasible: true,
@@ -1221,6 +1487,9 @@ export function formulateFeed(params: {
     excludedUnsuitableNames,
     recommendedPelletSize,
     feedRoleLabel,
+    roughageRecommendation,
+    acidosisWarning,
+    caPRatio,
     estimatedDailyKg,
     estimatedDaysLast,
     estimatedPerAnimalLabel,
@@ -1229,5 +1498,6 @@ export function formulateFeed(params: {
     mixingNotes,
     feedingNotes,
     requirementNotes: requirement.notes,
+    requirementVerified: requirement.verified ?? true,
   };
 }
