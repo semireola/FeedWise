@@ -45,7 +45,7 @@ Feed is often the biggest cost in livestock production. Many smallholder farmers
 
 ## Tech stack
 
-- **Frontend:** React, Vite, TypeScript, Tailwind CSS (built with [Lovable](https://lovable.dev))
+- **Frontend:** React, Vite, TypeScript, Tailwind CSS (built with [Google AI Studio](https://aistudio.google.com))
 - **Backend:** [Supabase](https://supabase.com) (PostgreSQL database, authentication, Row Level Security)
 - **Edge Functions:** `formulate` (least-cost linear programming) and `fetch-prices` (market price collection)
 
