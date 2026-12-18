@@ -1,5 +1,6 @@
-import { desc, gte, sql } from 'drizzle-orm';
+import { desc, eq, gte, isNull, sql } from 'drizzle-orm';
 import { db } from '../db/index.ts';
+import { ensureSeededLazily } from '../db/queries.ts';
 import {
   commercialFeedPrices,
   ingredients,
@@ -685,12 +686,14 @@ const BASELINE_COMMERCIAL_FEEDS: BaselineCommercialSeed[] = [
 ];
 
 export async function ensureMarketBaselineSeeded(): Promise<void> {
+  await ensureSeededLazily();
+
   const existingCount = await db
     .select({ id: marketPrices.id })
     .from(marketPrices)
     .limit(1);
 
-  const allIngs = await db.select().from(ingredients);
+  const allIngs = (await db.select().from(ingredients)) as Ingredient[];
   const ingByName = new Map(allIngs.map((i) => [i.name, i.id]));
 
   if (existingCount.length === 0) {
@@ -726,6 +729,24 @@ export async function ensureMarketBaselineSeeded(): Promise<void> {
 
     if (rowsToInsert.length > 0) {
       await db.insert(marketPrices).values(rowsToInsert);
+    }
+  } else if (allIngs.length > 0) {
+    const unlinkedRows = await db
+      .select()
+      .from(marketPrices)
+      .where(isNull(marketPrices.matchedIngredientId));
+    for (const row of unlinkedRows) {
+      const matchedId =
+        ingByName.get(row.ingredientName) ??
+        matchIngredientByTitle(row.rawTitle, allIngs)?.id ??
+        matchIngredientByTitle(row.ingredientName, allIngs)?.id ??
+        null;
+      if (matchedId != null) {
+        await db
+          .update(marketPrices)
+          .set({ matchedIngredientId: matchedId })
+          .where(eq(marketPrices.id, row.id));
+      }
     }
   }
 

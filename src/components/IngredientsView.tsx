@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, Plus, Search, Wheat, X } from 'lucide-react';
+import { ArrowRightLeft, Plus, RefreshCw, Search, Wheat, X } from 'lucide-react';
 import { ANIMAL_TEMPLATES } from '../config/animalTemplates.ts';
 import { type Ingredient, type Profile } from '../types.ts';
 import { SubstitutionCalculatorCard } from './SubstitutionCalculatorCard.tsx';
@@ -11,6 +11,7 @@ interface IngredientsViewProps {
   profile: Profile | null;
   onIngredientCreated: (ingredient: Ingredient) => void;
   onCreateIngredient: (payload: Record<string, unknown>) => Promise<Ingredient>;
+  onRetryLoad: () => void;
 }
 
 const CATEGORIES = [
@@ -30,6 +31,7 @@ export function IngredientsView({
   profile,
   onIngredientCreated,
   onCreateIngredient,
+  onRetryLoad,
 }: IngredientsViewProps) {
   const [viewMode, setViewMode] = useState<'library' | 'swap'>('library');
   const [search, setSearch] = useState('');
@@ -229,8 +231,16 @@ export function IngredientsView({
               Loading feed ingredients...
             </div>
           ) : error ? (
-            <div className="p-4 rounded-2xl bg-[#2E1815] border border-[#663129] text-sm text-[#F4A194]">
-              {error}
+            <div className="p-5 rounded-2xl bg-[#2E1815] border border-[#663129] space-y-3">
+              <p className="text-sm text-[#F4A194]">{error}</p>
+              <button
+                type="button"
+                onClick={onRetryLoad}
+                className="min-h-[44px] px-4 rounded-xl bg-[#A83420] hover:bg-[#BE3E28] text-white text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                <span>Retry</span>
+              </button>
             </div>
           ) : filtered.length === 0 ? (
             <div className="bg-[#151E18] border border-[#26342A] rounded-2xl p-8 text-center text-sm text-[#A4B5A8]">

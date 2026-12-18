@@ -589,64 +589,64 @@ export async function ensureSeedData(): Promise<{
     );
   }
 
-  for (const item of SEED_INGREDIENTS) {
-    await db
-      .insert(ingredients)
-      .values(item)
-      .onConflictDoUpdate({
-        target: ingredients.name,
-        set: {
-          category: item.category,
-          crudeProtein: item.crudeProtein,
-          energy: item.energy,
-          fibre: item.fibre,
-          fat: item.fat,
-          calcium: item.calcium,
-          phosphorus: item.phosphorus,
-          lysine: item.lysine,
-          methionine: item.methionine,
-          defaultPricePerKg: item.defaultPricePerKg,
-          suitableFor: item.suitableFor,
-          minInclusionPct: item.minInclusionPct,
-          maxInclusionPct: item.maxInclusionPct,
-          notes: item.notes,
-        },
-      });
-  }
+  await db
+    .insert(ingredients)
+    .values(SEED_INGREDIENTS)
+    .onConflictDoUpdate({
+      target: ingredients.name,
+      set: {
+        category: sql`excluded.category`,
+        crudeProtein: sql`excluded.crude_protein`,
+        energy: sql`excluded.energy`,
+        fibre: sql`excluded.fibre`,
+        fat: sql`excluded.fat`,
+        calcium: sql`excluded.calcium`,
+        phosphorus: sql`excluded.phosphorus`,
+        lysine: sql`excluded.lysine`,
+        methionine: sql`excluded.methionine`,
+        defaultPricePerKg: sql`excluded.default_price_per_kg`,
+        suitableFor: sql`excluded.suitable_for`,
+        minInclusionPct: sql`excluded.min_inclusion_pct`,
+        maxInclusionPct: sql`excluded.max_inclusion_pct`,
+        notes: sql`excluded.notes`,
+      },
+    });
 
-  for (const req of SEED_REQUIREMENTS) {
-    const isVerified = 'verified' in req ? Boolean(req.verified) : true;
-    await db
-      .insert(nutrientRequirements)
-      .values({ ...req, verified: isVerified })
-      .onConflictDoUpdate({
-        target: [
-          nutrientRequirements.animal,
-          nutrientRequirements.purpose,
-          nutrientRequirements.stage,
-        ],
-        set: {
-          crudeProteinMin: req.crudeProteinMin,
-          crudeProteinMax: req.crudeProteinMax,
-          energyMin: req.energyMin,
-          energyMax: req.energyMax,
-          fibreMin: req.fibreMin,
-          fibreMax: req.fibreMax,
-          fatMin: req.fatMin,
-          fatMax: req.fatMax,
-          calciumMin: req.calciumMin,
-          calciumMax: req.calciumMax,
-          phosphorusMin: req.phosphorusMin,
-          phosphorusMax: req.phosphorusMax,
-          lysineMin: req.lysineMin,
-          lysineMax: req.lysineMax,
-          methionineMin: req.methionineMin,
-          methionineMax: req.methionineMax,
-          notes: req.notes,
-          verified: isVerified,
-        },
-      });
-  }
+  const requirementRows = SEED_REQUIREMENTS.map((req) => ({
+    ...req,
+    verified: 'verified' in req ? Boolean(req.verified) : true,
+  }));
+
+  await db
+    .insert(nutrientRequirements)
+    .values(requirementRows)
+    .onConflictDoUpdate({
+      target: [
+        nutrientRequirements.animal,
+        nutrientRequirements.purpose,
+        nutrientRequirements.stage,
+      ],
+      set: {
+        crudeProteinMin: sql`excluded.crude_protein_min`,
+        crudeProteinMax: sql`excluded.crude_protein_max`,
+        energyMin: sql`excluded.energy_min`,
+        energyMax: sql`excluded.energy_max`,
+        fibreMin: sql`excluded.fibre_min`,
+        fibreMax: sql`excluded.fibre_max`,
+        fatMin: sql`excluded.fat_min`,
+        fatMax: sql`excluded.fat_max`,
+        calciumMin: sql`excluded.calcium_min`,
+        calciumMax: sql`excluded.calcium_max`,
+        phosphorusMin: sql`excluded.phosphorus_min`,
+        phosphorusMax: sql`excluded.phosphorus_max`,
+        lysineMin: sql`excluded.lysine_min`,
+        lysineMax: sql`excluded.lysine_max`,
+        methionineMin: sql`excluded.methionine_min`,
+        methionineMax: sql`excluded.methionine_max`,
+        notes: sql`excluded.notes`,
+        verified: sql`excluded.verified`,
+      },
+    });
 
   // Remove obsolete placeholder stages from earlier drafts
   await db

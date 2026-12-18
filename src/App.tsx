@@ -115,6 +115,27 @@ export default function App() {
     }
   }, []);
 
+  const loadIngredients = useCallback(async () => {
+    setIngredientsLoading(true);
+    setIngredientsError(null);
+    try {
+      const res = await authFetch('/api/ingredients');
+      if (res.ok) {
+        const data = await res.json();
+        setIngredients(data.ingredients ?? []);
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setIngredientsError(errData.error || 'Could not load feed ingredients.');
+      }
+    } catch (err) {
+      setIngredientsError(
+        err instanceof Error ? err.message : 'Could not load feed ingredients.',
+      );
+    } finally {
+      setIngredientsLoading(false);
+    }
+  }, []);
+
   const handleRefreshMarketPrices = useCallback(async () => {
     setMarketRefreshing(true);
     setMarketRefreshFeedback(null);
@@ -553,6 +574,7 @@ export default function App() {
               )
             }
             onCreateIngredient={handleCreateIngredient}
+            onRetryLoad={loadIngredients}
           />
         ) : tab === 'prices' ? (
           <MarketPricesView

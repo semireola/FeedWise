@@ -83,7 +83,7 @@ export default defineConfig(() => {
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'feedwise-api-cache',
-                networkTimeoutSeconds: 4,
+                networkTimeoutSeconds: 15,
                 expiration: {
                   maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 7,
