@@ -46,15 +46,25 @@ Feed is often the biggest cost in livestock production. Many smallholder farmers
 ## Tech stack
 
 - **Frontend:** React, Vite, TypeScript, Tailwind CSS (built with [Google AI Studio](https://aistudio.google.com))
-- **Backend:** [Supabase](https://supabase.com) (PostgreSQL database, authentication, Row Level Security)
-- **Edge Functions:** `formulate` (least-cost linear programming) and `fetch-prices` (market price collection)
+- **Backend:** Node.js + Express server written in TypeScript
+- **Database:** Cloud SQL (PostgreSQL) with [Drizzle ORM](https://orm.drizzle.team) for schema management and queries
+- **Authentication:** [Firebase Authentication](https://firebase.google.com/docs/auth) for user accounts and admin access, with ID tokens verified on the server using the Firebase Admin SDK
+- **Scheduled jobs:** the 24-hour market price fetcher runs directly inside the Express server
+
+## Architecture
+
+1. The React app signs users in with Firebase Authentication and sends the Firebase ID token with each API request.
+2. The Express server verifies the token with the Firebase Admin SDK, checks admin access where needed, and runs the formulation engine (least-cost linear programming).
+3. Drizzle ORM reads and writes ingredients, nutrient requirements, supplements, market prices and saved formulas in Cloud SQL (PostgreSQL).
+4. A scheduled job inside the server collects market prices every 24 hours and stores them with their history.
 
 ## Getting started
 
 ### Prerequisites
 
 - Node.js 18 or later
-- A Supabase project
+- A Cloud SQL (PostgreSQL) instance, or any PostgreSQL database for local development
+- A Firebase project with Authentication enabled and a service account for the Admin SDK
 
 ### Installation
 
@@ -66,27 +76,41 @@ npm install
 
 ### Environment variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root and keep it out of version control:
 
 ```env
-VITE_SUPABASE_URL=<your-supabase-project-url>
-VITE_SUPABASE_PUBLISHABLE_KEY=<your-supabase-anon-or-publishable-key>
+# Database
+DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<database>
+
+# Firebase Admin SDK (server)
+FIREBASE_PROJECT_ID=<your-firebase-project-id>
+FIREBASE_CLIENT_EMAIL=<service-account-email>
+FIREBASE_PRIVATE_KEY=<service-account-private-key>
+
+# Firebase web app config (client)
+VITE_FIREBASE_API_KEY=<your-web-api-key>
+VITE_FIREBASE_AUTH_DOMAIN=<your-project>.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=<your-firebase-project-id>
 ```
 
-Match the variable names to the ones already used in your project's `.env` or Supabase client file.
+Match these names to the ones your code actually reads. If you use a scraping service for market prices, add its API key here as well.
 
-### Supabase setup
+### Database setup
 
-1. Create the database tables (profiles, ingredients, nutrient_requirements, supplements, vet_medicines, market_prices, saved_formulas) using the migrations in the `supabase/` folder.
-2. Enable Row Level Security. Users can read and write only their own saved formulas, while ingredient, requirement and supplement tables are public-read and admin-write.
-3. Deploy the edge functions:
+Create the tables (ingredients, nutrient requirements, supplements, vet medicines, market prices, saved formulas, users) from the Drizzle schema:
 
 ```bash
-supabase functions deploy formulate
-supabase functions deploy fetch-prices
+npx drizzle-kit generate
+npx drizzle-kit migrate
 ```
 
-4. Add any required secrets (for example a scraping service API key) in your Supabase project settings under Edge Function secrets.
+For quick local setups you can use `npx drizzle-kit push` instead. Then seed the ingredient, nutrient requirement and supplement data.
+
+To connect to Cloud SQL from your computer, use the [Cloud SQL Auth Proxy](https://cloud.google.com/sql/docs/postgres/sql-proxy) and point `DATABASE_URL` at the local proxy port.
+
+### Admin access
+
+Admin features (editing ingredients, nutrient requirements and supplements, and refreshing prices manually) are available only to Firebase users who have been granted the admin role. The server checks this role on every admin request after verifying the user's token.
 
 ### Run locally
 
@@ -99,10 +123,13 @@ Open the local URL shown in the terminal.
 ## Project structure
 
 ```
-src/            React app (pages, components, animal templates)
-supabase/       Database migrations and edge functions
-public/         Static assets
+src/                 React app (pages, components, animal templates)
+server/              Express API (routes, auth middleware, formulation engine, price fetcher)
+server/db/           Drizzle schema and migrations
+public/              Static assets
 ```
+
+Adjust these folder names to match your repository.
 
 ## Important notes
 
