@@ -4,7 +4,7 @@
 
 FeedWise helps farmers feed their animals correctly. Choose an animal, answer a few simple questions about its purpose and growth stage, and get a balanced, least-cost feed formula in minutes. FeedWise also estimates the market cost of the feed and recommends safe supplements with doses.
 
-**Live demo:** `<add your deployed link here>`
+**Live demo:** [https://feedwise.ai.studio](https://feedwise.ai.studio)
 
 ---
 
